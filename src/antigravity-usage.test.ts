@@ -174,7 +174,7 @@ test("parses RetrieveUserQuotaSummary groups in Gemini then Claude/GPT order wit
   ]);
 });
 
-test("parses snake_case JSON output from `agy -p /usage --output-format json`", () => {
+test("parses snake_case JSON output from `agy usage --json`", () => {
   const stdout = [
     "I1120 15:00:00.000000 1 server.go:100] Starting",
     JSON.stringify({
@@ -208,6 +208,19 @@ test("parses snake_case JSON output from `agy -p /usage --output-format json`", 
       resetsAt: Date.parse("2026-11-27T00:00:00Z"),
     },
   ]);
+});
+
+test("treats an epoch reset time on an untouched bucket as no reset", () => {
+  const [window] = parseAntigravityQuotaSummary({
+    groups: [
+      {
+        name: "Claude and GPT models",
+        buckets: [{ id: "3p-5h", window: "5h", remaining_fraction: 1, reset_time: "1970-01-01T00:00:00Z" }],
+      },
+    ],
+  });
+
+  assert.equal(window.resetsAt, null);
 });
 
 test("rejects unsuccessful CLI usage reports, malformed JSON, and empty quota summaries", () => {

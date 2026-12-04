@@ -55,7 +55,7 @@ ChatGPT credentials stay owned by `codex-auth`. The extension reads its account 
 
 Claude Code credentials are read from the macOS Keychain, falling back to `~/.claude/.credentials.json`.
 
-Antigravity usage is read with `agy -p /usage --output-format json`. The extension does not store or copy Google OAuth credentials.
+Antigravity usage is read with `agy usage --json`. The extension does not store or copy Google OAuth credentials.
 
 ## Usage
 

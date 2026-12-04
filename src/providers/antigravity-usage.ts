@@ -51,7 +51,7 @@ const AUTH_PROMPT_PATTERNS = [
  * Classifies running Antigravity processes from `ps -ax -o pid=,command=`.
  * Desktop app and IDE language servers require a `--csrf_token` flag; the CLI
  * accepts an empty token (newer `agy` releases reject tokenless requests and
- * fall through to `agy -p /usage --output-format json`).
+ * fall through to `agy usage --json`).
  */
 export function parseAntigravityProcesses(psOutput: string): AntigravityProcessCandidate[] {
   const candidates: AntigravityProcessCandidate[] = [];
@@ -113,7 +113,7 @@ export function isAntigravityAuthPrompt(text: string): boolean {
 
 /**
  * Parses Antigravity's structured `RetrieveUserQuotaSummary` response (from the
- * local Connect-RPC server or `agy -p /usage --output-format json`).
+ * local Connect-RPC server or `agy usage --json`).
  */
 export function parseAntigravityQuotaSummary(payload: unknown): UsageWindow[] {
   if (!isRecord(payload)) {
@@ -175,7 +175,8 @@ export function parseAntigravityQuotaSummary(payload: unknown): UsageWindow[] {
           id: `antigravity:summary:${cadence}:${bucketId}`,
           label: `${title} ${suffix}`,
           usedPercent: fractionToUsedPercent(remainingFraction),
-          resetsAt: parseTimestamp(rawBucket.resetTime ?? rawBucket.reset_time),
+          // Untouched buckets report the Unix epoch, which means there is no pending reset.
+          resetsAt: parseTimestamp(rawBucket.resetTime ?? rawBucket.reset_time) || null,
         },
       });
     }
@@ -202,7 +203,7 @@ export function parseAntigravityQuotaSummary(payload: unknown): UsageWindow[] {
   return windows;
 }
 
-/** Parses stdout from `agy -p /usage --output-format json`. */
+/** Parses stdout from `agy usage --json`. */
 export function parseAntigravityCliUsageReport(stdout: string): UsageWindow[] {
   const payload = parseJsonFromOutput(stdout);
 

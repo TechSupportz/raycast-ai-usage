@@ -128,7 +128,7 @@ async function fetchAntigravityAccountOnce(): Promise<Account> {
     failure: null,
   };
 
-  // `agy -p /usage` is the only supported way to read limits. The local language
+  // `agy usage --json` is the only supported way to read limits. The local language
   // server RPCs (`fetchFromLocalServers`) are undocumented and against Google's
   // ToS, so they are kept for when Google supports usage reporting officially
   // but are not called.
@@ -639,7 +639,7 @@ function isExecutable(filePath: string): boolean {
 }
 
 /**
- * Runs `agy -p /usage --output-format json` in a private temporary directory
+ * Runs `agy usage --json` in a private temporary directory
  * with failing browser launchers so signed-out background refreshes never open
  * a browser tab or trigger CLI auto-updates. Exported for unit testing.
  */
@@ -674,7 +674,7 @@ function runAgyUsageCommand(
   timeoutMs: number,
 ): Promise<{ stdout: string; code: number | null }> {
   return new Promise((resolve, reject) => {
-    const child = spawn(binaryPath, ["-p", "/usage", "--output-format", "json"], {
+    const child = spawn(binaryPath, ["usage", "--json"], {
       cwd: probeDir,
       detached: true,
       stdio: ["ignore", "pipe", "pipe"],

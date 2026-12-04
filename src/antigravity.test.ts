@@ -152,6 +152,7 @@ test("runs agy CLI with auto-update disabled, browser stubbed, and accepts valid
     fakeAgy,
     [
       "#!/bin/sh",
+      'if [ "$*" != "usage --json" ]; then echo "wrong args" >&2; exit 4; fi',
       'if [ "$AGY_CLI_DISABLE_AUTO_UPDATE" != "true" ]; then echo "missing env" >&2; exit 2; fi',
       'if open https://example.com 2>/dev/null; then echo "open should fail" >&2; exit 3; fi',
       `printf '%s\\n' '${payload}'`,
